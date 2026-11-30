@@ -1,5 +1,5 @@
 ---
-name: bms:code-review
+name: bms:review-code
 description: Performs a harsh but constructive code review of a file or set of files. Use when asked to review, critique, or give feedback on code quality.
 ---
 
@@ -71,7 +71,7 @@ Close with a 2-4 sentence summary: overall state of the code and the single most
 
 ### 5. Save the review
 
-Save to `[repo-name]-[session-name]-code-review.txt`, including file paths and line numbers. Tell the user the file path at the end.
+Save to `[repo-name]-[session-name]-review-code.txt`, including file paths and line numbers. Tell the user the file path at the end. To work through the findings, use `bms:review-address-comments`. To post them to a GitHub PR, use `bms:review-submit-github`.
 
 ## Guidelines
 

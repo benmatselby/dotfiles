@@ -1,5 +1,5 @@
 ---
-name: bms:code-review-focus
+name: bms:review-code-focus
 description: Provide a summary focus of the code to highlight what I should understand deeply from this code
 ---
 

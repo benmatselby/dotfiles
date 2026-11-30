@@ -25,7 +25,7 @@ Create a draft pull request for the current branch with a well-written _and conc
 - Please make it clear on the PR what the full prompts were (if any), with any questions answered. Put this behind a "Collapsed section" to keep things neat. The format should be:
 
 ```
-🤖 AI prompts
+🤖 AI prompts {model}
 
 Prompt 1
 
@@ -36,6 +36,7 @@ Prompt 2 etc
 > The pronmpt used
 ```
 
+- Where `{model}` is the model you are running as (e.g. `Sonnet 5.5`).
 - Raise the PR in draft mode using the `gh` CLI.
 - Request that Copilot for a review.
 - Give the user the PR URL and confirm the title and draft status.
