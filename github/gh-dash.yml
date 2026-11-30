@@ -11,7 +11,7 @@ prSections:
   - title: Involved
     filters: is:open -is:draft involves:@me -author:@me
   - title: Team deployments
-    filters: is:pr is:merged closed:2026-11-23..2026-11-29 org:prolific-oss mkt in:title
+    filters: is:pr is:merged closed:2026-11-30..2026-12-06 org:prolific-oss mkt in:title
 
 issuesSections:
   - title: My issues
