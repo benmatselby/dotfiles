@@ -106,6 +106,49 @@ vim.keymap.set("n", "<leader>xfdn", function()
   end
 end, { desc = "Open daily note" })
 
+-- Calculate hours worked from time_started/time_ended in the diary frontmatter.
+-- Subtracts the `lunch:` value (e.g. 30m or 1h; blank = none), rounds down
+-- to the nearest half hour and writes the result to hours_worked.
+vim.keymap.set("n", "<leader>xfdh", function()
+  local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
+
+  local function parse(key)
+    for _, line in ipairs(lines) do
+      local y, mo, d, h, mi, s = line:match("^" .. key .. ":%s*(%d+)-(%d+)-(%d+)T(%d+):(%d+):(%d+)")
+      if y then
+        return os.time({ year = y, month = mo, day = d, hour = h, min = mi, sec = s })
+      end
+    end
+  end
+
+  local started, ended = parse("time_started"), parse("time_ended")
+  if not started or not ended then
+    vim.notify("time_started / time_ended not found in frontmatter", vim.log.levels.ERROR)
+    return
+  end
+
+  local hours_idx
+  local lunch_hours = 0
+  for i, line in ipairs(lines) do
+    if line:match("^hours_worked:") then
+      hours_idx = i
+    end
+    local n, unit = line:match("^lunch:%s*(%d+%.?%d*)([hm])")
+    if n then
+      lunch_hours = tonumber(n) / (unit == "m" and 60 or 1)
+    end
+  end
+  if not hours_idx then
+    vim.notify("hours_worked: line not found in frontmatter", vim.log.levels.ERROR)
+    return
+  end
+
+  local hours = math.max(0, math.floor(((ended - started) / 3600 - lunch_hours) * 2) / 2)
+
+  vim.api.nvim_buf_set_lines(0, hours_idx - 1, hours_idx, false, { string.format("hours_worked: %g", hours) })
+  vim.notify("hours_worked: " .. string.format("%g", hours))
+end, { desc = "Calculate hours worked" })
+
 -- Show changed files on branch vs origin
 vim.keymap.set("n", "<leader>gE", function()
   Snacks.picker.pick({
