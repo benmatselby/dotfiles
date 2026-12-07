@@ -11,8 +11,7 @@ function code-sync()
       cd "${dir}" > /dev/null 2>&1 || exit
 
       if [ -d .git ]; then
-        git fetch -p origin && \
-        git pull origin $(git rev-parse --abbrev-ref HEAD)
+        code-git-refresh .
       else
         echo 'Not a git repo, skipping...'
       fi
@@ -95,6 +94,30 @@ function code-branch()
 #
 # pane1 runs nvim, pane2 and pane3 are shells in the project folder.
 #
+function code-git-refresh() {
+  local repo_path="${1:?Usage: code-git-refresh <repo-path>}"
+
+  if ! git -C "${repo_path}" fetch -p origin; then
+    echo "code-git-refresh: fetch failed for ${repo_path}, continuing" >&2
+    return 0
+  fi
+
+  local branch
+  branch=$(git -C "${repo_path}" rev-parse --abbrev-ref HEAD)
+  if [[ "${branch}" == "HEAD" ]]; then
+    echo "code-git-refresh: detached HEAD, skipping pull" >&2
+    return 0
+  fi
+  if [[ -n "$(git -C "${repo_path}" status --porcelain)" ]]; then
+    echo "code-git-refresh: dirty tree, skipping pull" >&2
+    return 0
+  fi
+
+  git -C "${repo_path}" pull --ff-only origin "${branch}" \
+    || echo "code-git-refresh: pull failed for ${repo_path}, continuing" >&2
+  return 0
+}
+
 function code-load-project() {
   local project_path="${1:?Usage: code-load-project <folder-name>}"
 
@@ -135,6 +158,9 @@ function code-worktree-add() {
     # Build the worktree name now
     local worktree_name="${repo_name}-${branch}"
 
+    # Make sure we branch from an up-to-date HEAD
+    code-git-refresh "$(pwd)"
+
     # Create the worktree
     git worktree add -b "${branch}" ../"${worktree_name}"
 
@@ -174,6 +200,7 @@ function code-load-project-pick() {
         | fzf --reverse --prompt 'project> ') || return
     [[ -z "${repo}" ]] && return
 
+    code-git-refresh "${repo}"
     code-load-project "${repo}"
 }
 
