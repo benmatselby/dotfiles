@@ -5,19 +5,43 @@
 #
 function code-sync()
 {
+  local -a skipped
+  local dir rc reason
+
   for dir in */; do
     (
       echo "${dir}"
-      cd "${dir}" > /dev/null 2>&1 || exit
+      cd "${dir}" > /dev/null 2>&1 || exit 10
 
       if [ -d .git ]; then
         code-git-refresh .
+        exit $?
       else
         echo 'Not a git repo, skipping...'
+        exit 10
       fi
-      echo ""
     )
+    rc=$?
+    echo ""
+
+    case "${rc}" in
+      0) ;;
+      1) skipped+=("${dir} (fetch failed)") ;;
+      2) skipped+=("${dir} (detached HEAD)") ;;
+      3) skipped+=("${dir} (pull failed or blocked by local changes)") ;;
+      *) skipped+=("${dir} (not a git repo)") ;;
+    esac
   done
+
+  echo "Summary"
+  if (( ${#skipped} == 0 )); then
+    echo "All repos updated."
+  else
+    echo "Not updated (${#skipped}):"
+    for reason in "${skipped[@]}"; do
+      echo "  - ${reason}"
+    done
+  fi
 }
 
 ##
@@ -99,22 +123,22 @@ function code-git-refresh() {
 
   if ! git -C "${repo_path}" fetch -p origin; then
     echo "code-git-refresh: fetch failed for ${repo_path}, continuing" >&2
-    return 0
+    return 1
   fi
 
   local branch
   branch=$(git -C "${repo_path}" rev-parse --abbrev-ref HEAD)
   if [[ "${branch}" == "HEAD" ]]; then
     echo "code-git-refresh: detached HEAD, skipping pull" >&2
-    return 0
-  fi
-  if [[ -n "$(git -C "${repo_path}" status --porcelain)" ]]; then
-    echo "code-git-refresh: dirty tree, skipping pull" >&2
-    return 0
+    return 2
   fi
 
-  git -C "${repo_path}" pull --ff-only origin "${branch}" \
-    || echo "code-git-refresh: pull failed for ${repo_path}, continuing" >&2
+  # No dirty-tree check: a fast-forward only aborts (leaving the tree untouched)
+  # if incoming changes would overwrite local modifications.
+  if ! git -C "${repo_path}" pull --ff-only origin "${branch}"; then
+    echo "code-git-refresh: pull failed (or blocked by local changes) for ${repo_path}, continuing" >&2
+    return 3
+  fi
   return 0
 }
 
