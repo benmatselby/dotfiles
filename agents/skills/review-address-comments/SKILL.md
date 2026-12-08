@@ -58,6 +58,7 @@ Make the agreed change. Let the user verify if they want before committing.
 - Stage only the files changed for this finding.
 - One commit per finding.
 - Do **not** push.
+- We want logically atomic commits, so you should rebase the fix into the commit it is resolving.
 
 ### 6. Mark handled
 
