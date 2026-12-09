@@ -24,7 +24,7 @@ Fill in today's daily note using the `morning` skill's data gathering, without r
      - Duration like `15m` or `1h 10m`
      - Skip declined events and all-day markers
    - `## Todo`
-     - One `- [ ] <item>` per "Needs attention" item
+     - One `- <item>` per "Needs attention" item
      - My own words, 10 words or fewer
      - Source in brackets at the end, e.g. `(Slack #channel)`
      - Include tomorrow-prep items
