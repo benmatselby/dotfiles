@@ -9,3 +9,9 @@
 
 - Favour bullet points over long prose
 - Avoid AI-sounding filler/padding — be direct and concrete
+
+## Slack
+
+- Always ask for my explicit confirmation before posting anything to Slack, even in auto mode or when a task seems to imply it
+- Covers sending messages, scheduling messages, replies in threads, canvases and reactions
+- Drafts are fine without asking; show me the channel and exact text before sending
