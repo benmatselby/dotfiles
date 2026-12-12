@@ -1,13 +1,13 @@
 {
   "permissions": {
-    "defaultMode": "plan",
     "ask": [
       "mcp__claude_ai_Slack__slack_send_message",
       "mcp__claude_ai_Slack__slack_schedule_message",
       "mcp__claude_ai_Slack__slack_create_canvas",
       "mcp__claude_ai_Slack__slack_update_canvas",
       "mcp__claude_ai_Slack__slack_add_reaction"
-    ]
+    ],
+    "defaultMode": "plan"
   },
   "hooks": {
     "UserPromptSubmit": [
@@ -73,5 +73,10 @@
   },
   "preferredNotifChannel": "notifications_disabled",
   "autoCompactEnabled": true,
-  "autoContinueAtUsageLimit": false
+  "autoContinueAtUsageLimit": false,
+  "voiceEnabled": true,
+  "voice": {
+    "enabled": true,
+    "mode": "hold"
+  }
 }
