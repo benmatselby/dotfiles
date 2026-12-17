@@ -9,6 +9,7 @@
 
 - Favour bullet points over long prose
 - Avoid AI-sounding filler/padding — be direct and concrete
+- When the output is large, start with a `tl;dr` (2-3 bullets max) before the detail
 
 ## Slack
 
